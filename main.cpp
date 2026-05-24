@@ -1,6 +1,6 @@
 // Winter'24
 // Instructor: Diba Mirza
-// Student name: 
+// Emily Santana-Mendoza
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -34,13 +34,18 @@ int main(int argc, char** argv){
         exit(1);
     }
   
+vector<Movie> movieList;
+
     // Create an object of a STL data-structure to store all the movies
 
     string line, movieName;
     double movieRating;
     // Read each file and store the name and rating
     while (getline (movieFile, line) && parseLine(line, movieName, movieRating)){
-            // Use std::string movieName and double movieRating
+            
+        movieList.push_back(Movie(movieName, movieRating));
+        
+        // Use std::string movieName and double movieRating
             // to construct your Movie objects
             // cout << movieName << " has rating " << movieRating << endl;
             // insert elements into your data structure
@@ -49,11 +54,18 @@ int main(int argc, char** argv){
     movieFile.close();
 
     if (argc == 2){
-            //print all the movies in ascending alphabetical order of movie names
-            return 0;
+
+        vector<Movie> sorted = sortTitles (movieList);
+        printM(sorted);
+
+
+return 0;
+
+
+
     }
 
-    ifstream prefixFile (argv[2]);
+ ifstream prefixFile (argv[2]);
 
     if (prefixFile.fail()) {
         cerr << "Could not open file " << argv[2];
@@ -67,19 +79,55 @@ int main(int argc, char** argv){
         }
     }
 
-    //  For each prefix,
-    //  Find all movies that have that prefix and store them in an appropriate data structure
-    //  If no movie with that prefix exists print the following message
-    cout << "No movies found with prefix "<<"<replace with prefix>" << endl;
 
-    //  For each prefix,
-    //  Print the highest rated movie with that prefix if it exists.
-    cout << "Best movie with prefix " << "<replace with prefix>" << " is: " << "replace with movie name" << " with rating " << std::fixed << std::setprecision(1) << "replace with movie rating" << endl;
+for(const string& p : prefixes){
 
-    return 0;
+vector<Movie> matches;
+
+
+        for(const Movie& m: movieList){
+            if(m.hasPrefix(p)){
+                matches.push_back(m);
+            }
+
+    }
+
+
+
+if(matches.empty()){
+
+                cout << "No movies found with prefix " << p << endl;
+                continue;
+            }
+            
+sort(matches.begin(),matches.end(), Movie::byRating);
+
+
+
+
+for(const Movie& m : matches){
+            cout << m.getTitle() << ", "
+            << fixed << setprecision(1)
+            << m.getRating() << endl;
+        }
+
+
+
+const Movie& bestRated = matches[0];
+
+
+cout  << "Best movie with prefix " << p
+<< " is: " << bestRated.getTitle()
+<< " with rating " << fixed <<setprecision(1)
+<< bestRated.getRating() << endl;
+
+cout << endl;
+
+
+}
+return 0;
 }
 
-/* Add your run time analysis for part 3 of the assignment here as commented block*/
 
 bool parseLine(string &line, string &movieName, double &movieRating) {
     int commaIndex = line.find_last_of(",");
@@ -89,4 +137,23 @@ bool parseLine(string &line, string &movieName, double &movieRating) {
         movieName = movieName.substr(1, movieName.length() - 2);
     }
     return true;
-}
+
+
+           
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
